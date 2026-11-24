@@ -48,6 +48,13 @@ export interface Product {
   checkoutUrl: string;
   status: "available" | "coming-soon";
   featured: boolean;
+  /** Optional extras, populated from the database catalogue. */
+  productType?: "excel_download" | "subscription";
+  supportedExcel?: string;
+  licenseTerms?: string;
+  taxNote?: string;
+  faqs?: { q: string; a: string }[];
+  demoVideoUrl?: string;
 }
 
 export const products: Product[] = [

@@ -1,10 +1,10 @@
 "use client";
 
-import { categories, products } from "@/data/products";
+import type { Category, Product } from "@/data/products";
 import { ProductCard } from "./product-card";
 import { useStore, type CategoryFilter } from "./store-provider";
 
-export function Catalog() {
+export function Catalog({ products, categories }: { products: Product[]; categories: Category[] }) {
   const { query, category, setCategory, favorites, favoritesOnly, setFavoritesOnly, setQuery } = useStore();
 
   const q = query.trim().toLowerCase();

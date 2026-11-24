@@ -2,18 +2,22 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { formatPrice, getCategory, getProduct, isPurchasable, products } from "@/data/products";
+import { formatPrice, getCategory, isPurchasable } from "@/data/products";
+import { getCatalog, getProductBySlug } from "@/lib/catalog";
 import { ProductCover } from "@/components/product-cover";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  const { products } = await getCatalog();
   return products.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = await getProductBySlug(slug);
   if (!product) return {};
   return {
     title: product.title,
@@ -24,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = await getProductBySlug(slug);
   if (!product) notFound();
 
   const price = formatPrice(product);
@@ -109,6 +113,37 @@ export default async function ProductPage({ params }: Props) {
             ))}
           </ul>
         </section>
+
+        {(product.supportedExcel || product.taxNote || product.licenseTerms) && (
+          <section aria-labelledby="details" className="mt-14">
+            <h2 id="details" className="text-2xl font-extrabold">Details</h2>
+            <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-3">
+              {product.supportedExcel && (
+                <div><dt className="font-bold">Supported Excel versions</dt><dd className="text-ink-soft">{product.supportedExcel}</dd></div>
+              )}
+              {product.taxNote && (
+                <div><dt className="font-bold">Tax</dt><dd className="text-ink-soft">{product.taxNote}</dd></div>
+              )}
+              {product.licenseTerms && (
+                <div><dt className="font-bold">License</dt><dd className="text-ink-soft">{product.licenseTerms}</dd></div>
+              )}
+            </dl>
+          </section>
+        )}
+
+        {product.faqs && product.faqs.length > 0 && (
+          <section aria-labelledby="faq" className="mt-14">
+            <h2 id="faq" className="text-2xl font-extrabold">FAQ</h2>
+            <div className="mt-4 space-y-3">
+              {product.faqs.map((f) => (
+                <details key={f.q} className="rounded-2xl bg-white p-4 shadow-soft ring-1 ring-navy/5">
+                  <summary className="min-h-11 cursor-pointer font-bold">{f.q}</summary>
+                  <p className="mt-2 text-ink-soft">{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section aria-labelledby="shots" className="mt-14">
           <h2 id="shots" className="text-2xl font-extrabold">Screenshots</h2>

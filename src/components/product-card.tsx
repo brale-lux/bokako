@@ -27,7 +27,10 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="flex flex-1 flex-col p-6">
         <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
           <span className="rounded-full bg-canvas px-3 py-1 ring-1 ring-navy/10">{getCategory(product.category).label}</span>
-          {comingSoon && <span className="rounded-full bg-lime px-3 py-1">Coming soon</span>}
+          <span className="rounded-full bg-canvas px-3 py-1 ring-1 ring-navy/10">
+            {product.productType === "subscription" ? "Online Subscription" : "Excel Download"}
+          </span>
+          {comingSoon &&<span className="rounded-full bg-lime px-3 py-1">Coming soon</span>}
         </div>
         <h3 className="mt-4 text-xl font-extrabold">{product.title}</h3>
         <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-soft">{product.shortDescription}</p>
