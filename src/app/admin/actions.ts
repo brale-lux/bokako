@@ -126,9 +126,16 @@ export async function setPrice(id: string, formData: FormData) {
     .from("prices")
     .insert({ product_id: id, amount_cents: cents, currency: "EUR", tax_behavior: tax, billing_interval: null, stripe_price_id: stripePriceId });
   if (error) redirect(`/admin/${id}?error=save`);
-  // Retire replaced prices in Stripe too (history is kept on both sides).
+  // Retire replaced prices in Stripe too (history is kept on both sides). Each price has its own
+  // Stripe product, and Stripe refuses to archive a product's default price, so archive the product.
   for (const p of old.data ?? []) {
-    if (stripe && p.stripe_price_id) await stripe.prices.update(p.stripe_price_id, { active: false }).catch(() => {});
+    if (!stripe || !p.stripe_price_id) continue;
+    try {
+      const retired = await stripe.prices.retrieve(p.stripe_price_id);
+      await stripe.products.update(retired.product as string, { active: false });
+    } catch {
+      console.error("Could not archive a replaced Stripe price", p.stripe_price_id);
+    }
   }
   await audit(email, "price.set", id, { amount_cents: cents, tax_behavior: tax });
   revalidateCatalog();

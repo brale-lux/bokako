@@ -50,3 +50,5 @@ A payment that never produced an order row cannot be re-synced there: resend its
       (`legalReady` in `src/data/site.ts`).
 - [ ] Business registration and Stripe account capabilities confirmed.
 - [ ] Live webhook endpoint added; `STRIPE_ALLOW_LIVE=true` set in Production only.
+- [ ] Test-mode IDs cleared before switching keys: set `customers.stripe_customer_id` to null and set each
+      price again in `/admin` (test IDs do not exist in live mode). Prefer a separate database for testing.
