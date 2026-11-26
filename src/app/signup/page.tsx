@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthCard, AuthFields } from "@/components/auth-form";
+import { GoogleButton } from "@/components/google-button";
 import { legalReady } from "@/data/site";
 import { signUp } from "../auth/actions";
 
@@ -14,6 +15,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
       error={error ? "Could not create the account. Use a valid email and a password of at least 10 characters, or try again later." : undefined}
       notice={sent ? "Check your email and open the confirmation link in this browser." : undefined}
     >
+      <GoogleButton />
       <form action={signUp}>
         <AuthFields password="new-password" />
         {legalReady && (

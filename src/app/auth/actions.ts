@@ -21,6 +21,18 @@ export async function signIn(formData: FormData) {
   redirect(next);
 }
 
+export async function signInWithGoogle(formData: FormData) {
+  const next = safeNext(String(formData.get("next") ?? ""));
+  const supabase = await supabaseServer();
+  if (!supabase) redirect("/login?error=1");
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo: `${siteUrl()}/auth/callback?next=${encodeURIComponent(next)}` },
+  });
+  if (error || !data.url) redirect("/login?error=1");
+  redirect(data.url);
+}
+
 export async function signUp(formData: FormData) {
   const parsed = z.object({ email, password: newPassword }).safeParse(Object.fromEntries(formData));
   const supabase = await supabaseServer();

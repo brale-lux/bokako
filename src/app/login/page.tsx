@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthCard, AuthFields } from "@/components/auth-form";
+import { GoogleButton } from "@/components/google-button";
 import { safeNext } from "@/lib/access";
 import { signIn } from "../auth/actions";
 
@@ -14,6 +15,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     : undefined;
   return (
     <AuthCard title="Sign in" error={message}>
+      <GoogleButton next={safeNext(next)} />
       <form action={signIn}>
         <input type="hidden" name="next" value={safeNext(next)} />
         <AuthFields password="current-password" />
