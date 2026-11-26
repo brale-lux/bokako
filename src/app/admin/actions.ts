@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { audit, requireAdmin } from "@/lib/admin";
+import { stripeClient } from "@/lib/stripe";
 import { supabaseService } from "@/lib/supabase/admin";
 
 const slug = z.string().min(2).max(80).regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "lowercase letters, numbers and hyphens");
@@ -95,11 +96,40 @@ export async function setPrice(id: string, formData: FormData) {
   const cents = Math.round(eur.data * 100);
   const tax = z.enum(["inclusive", "exclusive", "unspecified"]).catch("unspecified").parse(formData.get("tax_behavior"));
   const db = supabaseService();
-  await db.from("prices").update({ is_active: false }).eq("product_id", id).eq("is_active", true).is("billing_interval", null);
+
+  // Create the Stripe Price first, so a Stripe failure leaves the current price untouched.
+  let stripePriceId: string | null = null;
+  const stripe = stripeClient();
+  if (stripe && cents > 0) {
+    try {
+      const { data: product } = await db.from("products").select("title").eq("id", id).single();
+      const price = await stripe.prices.create({
+        currency: "eur",
+        unit_amount: cents,
+        tax_behavior: tax,
+        product_data: { name: product?.title ?? "Bokako product", metadata: { product_id: id } },
+      });
+      stripePriceId = price.id;
+    } catch {
+      redirect(`/admin/${id}?error=stripe`);
+    }
+  }
+
+  const old = await db
+    .from("prices")
+    .update({ is_active: false })
+    .eq("product_id", id)
+    .eq("is_active", true)
+    .is("billing_interval", null)
+    .select("stripe_price_id");
   const { error } = await db
     .from("prices")
-    .insert({ product_id: id, amount_cents: cents, currency: "EUR", tax_behavior: tax, billing_interval: null });
+    .insert({ product_id: id, amount_cents: cents, currency: "EUR", tax_behavior: tax, billing_interval: null, stripe_price_id: stripePriceId });
   if (error) redirect(`/admin/${id}?error=save`);
+  // Retire replaced prices in Stripe too (history is kept on both sides).
+  for (const p of old.data ?? []) {
+    if (stripe && p.stripe_price_id) await stripe.prices.update(p.stripe_price_id, { active: false }).catch(() => {});
+  }
   await audit(email, "price.set", id, { amount_cents: cents, tax_behavior: tax });
   revalidateCatalog();
   redirect(`/admin/${id}?saved=1`);

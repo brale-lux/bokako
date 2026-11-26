@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin";
 import { supabaseService } from "@/lib/supabase/admin";
+import { paymentsEnabled } from "@/lib/stripe";
 import { FilesSection } from "../files-section";
 import { deleteAsset, setPrice, updateProduct, uploadAsset } from "../actions";
 
@@ -19,7 +20,7 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
     db.from("products").select("*").eq("id", id).maybeSingle(),
     db.from("categories").select("id,label").order("sort_order"),
     db.from("product_assets").select("id,kind,url,alt").eq("product_id", id).order("sort_order"),
-    db.from("prices").select("amount_cents,tax_behavior").eq("product_id", id).eq("is_active", true).is("billing_interval", null).maybeSingle(),
+    db.from("prices").select("amount_cents,tax_behavior,stripe_price_id").eq("product_id", id).eq("is_active", true).is("billing_interval", null).maybeSingle(),
   ]);
   if (!p) notFound();
 
@@ -74,7 +75,12 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
 
       <section aria-labelledby="price-h" className="rounded-card bg-white p-6 shadow-soft">
         <h2 id="price-h" className="text-xl font-extrabold">One-time price (EUR)</h2>
-        <p className="mt-1 text-sm text-ink-soft">Display price only. Purchases stay disabled until Stripe checkout is connected (Phase 3). Changing the amount keeps the previous price as history.</p>
+        <p className="mt-1 text-sm text-ink-soft">{price?.stripe_price_id
+            ? "Linked to Stripe. Customers can buy once the product is Published and a file is active."
+            : paymentsEnabled()
+              ? "Not linked to Stripe yet: press Set price to create it."
+              : "Display price only: Stripe is not configured."}{" "}
+          Changing the amount keeps the previous price as history.</p>
         <form action={setPrice.bind(null, id)} className="mt-4 flex flex-wrap items-end gap-3">
           <label className={lbl}>Amount<input name="amount" type="number" step="0.01" min={0} defaultValue={price ? price.amount_cents / 100 : ""} required className={field} /></label>
           <label className={lbl}>Tax

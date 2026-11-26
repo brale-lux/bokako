@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatPrice, getCategory, isPurchasable } from "@/data/products";
 import { getCatalog, getProductBySlug } from "@/lib/catalog";
+import { startCheckout } from "@/app/checkout/actions";
 import { ProductCover } from "@/components/product-cover";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -42,7 +43,7 @@ export default async function ProductPage({ params }: Props) {
         name: product.title,
         description: product.shortDescription,
         ...(product.priceEUR != null && {
-          offers: { "@type": "Offer", price: product.priceEUR, priceCurrency: "EUR", url: product.checkoutUrl },
+          offers: { "@type": "Offer", price: product.priceEUR, priceCurrency: "EUR", url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://bokako.com"}/products/${product.slug}` },
         }),
       }
     : null;
@@ -83,7 +84,17 @@ export default async function ProductPage({ params }: Props) {
             </dl>
 
             <div className="mt-8">
-              {purchasable ? (
+              {purchasable && product.buyable ? (
+                <form action={startCheckout.bind(null, product.id)}>
+                  <button type="submit" className="min-h-12 rounded-full bg-lime px-8 font-bold shadow-glow transition hover:-translate-y-0.5">
+                    Buy Now
+                  </button>
+                  <p className="mt-3 text-sm text-ink-soft">
+                    Secure payment by Stripe. You&apos;ll need to sign in first.
+                    {process.env.STRIPE_TAX_ENABLED === "true" && " Any applicable tax is shown at checkout."}
+                  </p>
+                </form>
+              ) : purchasable ? (
                 <a
                   href={product.checkoutUrl}
                   target="_blank"

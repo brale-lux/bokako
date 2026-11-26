@@ -5,6 +5,7 @@ import {
   type CategoryId,
   type Product,
 } from "@/data/products";
+import { paymentsEnabled } from "@/lib/stripe";
 import { supabasePublic } from "@/lib/supabase/public";
 
 /**
@@ -19,7 +20,7 @@ type Row = {
   license_terms: string; tax_note: string; features: string[]; faqs: { q: string; a: string }[];
   demo_video_url: string | null; featured: boolean;
   product_assets: { kind: string; url: string; sort_order: number }[];
-  prices: { amount_cents: number; currency: string; billing_interval: string | null; is_active: boolean }[];
+  prices: { amount_cents: number; currency: string; billing_interval: string | null; is_active: boolean; stripe_price_id: string | null }[];
 };
 
 export async function getCatalog(): Promise<{ products: Product[]; categories: Category[] }> {
@@ -30,7 +31,7 @@ export async function getCatalog(): Promise<{ products: Product[]; categories: C
       db.from("categories").select("id,label,tagline").order("sort_order"),
       db
         .from("products")
-        .select("*, product_assets(kind,url,sort_order), prices(amount_cents,currency,billing_interval,is_active)")
+        .select("*, product_assets(kind,url,sort_order), prices(amount_cents,currency,billing_interval,is_active,stripe_price_id)")
         .order("sort_order"),
     ]);
     if (cats.error || prods.error || !prods.data?.length) throw cats.error ?? prods.error ?? new Error("empty");
@@ -38,6 +39,8 @@ export async function getCatalog(): Promise<{ products: Product[]; categories: C
       const assets = [...r.product_assets].sort((a, b) => a.sort_order - b.sort_order);
       const oneTime = r.prices.find((p) => p.is_active && p.billing_interval === null && p.currency === "EUR");
       const cover = assets.find((a) => a.kind === "cover");
+      const buyable =
+        paymentsEnabled() && r.status === "published" && r.product_type === "excel_download" && !!oneTime?.stripe_price_id;
       return {
         id: r.id,
         slug: r.slug,
@@ -50,9 +53,9 @@ export async function getCatalog(): Promise<{ products: Product[]; categories: C
         screenshots: assets.filter((a) => a.kind === "screenshot").map((a) => a.url),
         features: r.features ?? [],
         fileFormat: r.file_format,
-        // Checkout is built in Phase 3; until then nothing from the DB is purchasable.
         checkoutUrl: "",
-        status: "coming-soon",
+        buyable,
+        status: buyable ? "available" : "coming-soon",
         featured: r.featured,
         productType: r.product_type,
         supportedExcel: r.supported_excel,

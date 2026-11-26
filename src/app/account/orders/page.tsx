@@ -8,7 +8,7 @@ export default async function OrdersPage() {
   // Session client: row-level security limits this to the signed-in customer.
   const { data: orders, error } = await supabase
     .from("orders")
-    .select("id,created_at,amount_total,tax_amount,currency,status")
+    .select("id,created_at,amount_total,tax_amount,currency,status,receipt_url")
     .order("created_at", { ascending: false });
   if (error) throw new Error("Could not load orders");
   return (
@@ -19,7 +19,7 @@ export default async function OrdersPage() {
       ) : (
         <div className="mt-6 overflow-x-auto rounded-card bg-white shadow-soft">
           <table className="w-full text-left text-sm">
-            <thead className="bg-canvas"><tr>{["Date", "Total", "Tax", "Status"].map((h) => <th key={h} className="p-4">{h}</th>)}</tr></thead>
+            <thead className="bg-canvas"><tr>{["Date", "Total", "Tax", "Status", "Receipt"].map((h) => <th key={h} className="p-4">{h}</th>)}</tr></thead>
             <tbody>
               {orders.map((o) => (
                 <tr key={o.id} className="border-t border-navy/5">
@@ -27,6 +27,9 @@ export default async function OrdersPage() {
                   <td className="p-4">{money(o.amount_total, o.currency)}</td>
                   <td className="p-4">{money(o.tax_amount, o.currency)}</td>
                   <td className="p-4">{o.status.replace("_", " ")}</td>
+                  <td className="p-4">
+                    {o.receipt_url && <a href={o.receipt_url} target="_blank" rel="noopener noreferrer" className="font-bold underline">View</a>}
+                  </td>
                 </tr>
               ))}
             </tbody>

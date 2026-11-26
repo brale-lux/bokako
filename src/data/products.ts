@@ -55,6 +55,8 @@ export interface Product {
   taxNote?: string;
   faqs?: { q: string; a: string }[];
   demoVideoUrl?: string;
+  /** Can be bought through the built-in Stripe checkout. */
+  buyable?: boolean;
 }
 
 export const products: Product[] = [
@@ -180,7 +182,7 @@ export function hasValidCheckout(p: Product) {
 }
 
 export function isPurchasable(p: Product) {
-  return p.status === "available" && hasValidCheckout(p);
+  return p.status === "available" && (!!p.buyable || hasValidCheckout(p));
 }
 
 export function formatPrice(p: Product) {
