@@ -105,6 +105,12 @@ export async function setPrice(id: string, formData: FormData) {
   redirect(`/admin/${id}?saved=1`);
 }
 
+/** Removes the stored object too, otherwise its public link keeps working. */
+async function removeMedia(urls: string[]) {
+  const keys = urls.map((u) => u.split("/object/public/product-media/")[1]).filter(Boolean);
+  if (keys.length) await supabaseService().storage.from("product-media").remove(keys);
+}
+
 const IMAGE_TYPES = new Map([["image/png", "png"], ["image/jpeg", "jpg"], ["image/webp", "webp"]]);
 
 export async function uploadAsset(id: string, formData: FormData) {
@@ -113,7 +119,7 @@ export async function uploadAsset(id: string, formData: FormData) {
   const kind = z.enum(["cover", "screenshot"]).safeParse(formData.get("kind"));
   const alt = String(formData.get("alt") ?? "").slice(0, 200);
   // Validate by declared type and size AND magic bytes (never trust the extension).
-  if (!(file instanceof File) || !kind.success || file.size === 0 || file.size > 5 * 1024 * 1024) redirect(`/admin/${id}?error=file`);
+  if (!(file instanceof File) || !kind.success || file.size === 0 || file.size > 4 * 1024 * 1024) redirect(`/admin/${id}?error=file`);
   const ext = IMAGE_TYPES.get(file.type);
   const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
   const isPng = head[0] === 0x89 && head[1] === 0x50;
@@ -126,7 +132,10 @@ export async function uploadAsset(id: string, formData: FormData) {
   const up = await db.storage.from("product-media").upload(key, file, { contentType: file.type });
   if (up.error) redirect(`/admin/${id}?error=file`);
   const url = db.storage.from("product-media").getPublicUrl(key).data.publicUrl;
-  if (kind.data === "cover") await db.from("product_assets").delete().eq("product_id", id).eq("kind", "cover");
+  if (kind.data === "cover") {
+    const old = await db.from("product_assets").delete().eq("product_id", id).eq("kind", "cover").select("url");
+    await removeMedia((old.data ?? []).map((a) => a.url));
+  }
   await db.from("product_assets").insert({ product_id: id, kind: kind.data, url, alt });
   await audit(email, "asset.upload", id, { kind: kind.data, size: file.size });
   revalidateCatalog();
@@ -135,7 +144,8 @@ export async function uploadAsset(id: string, formData: FormData) {
 
 export async function deleteAsset(id: string, assetId: string) {
   const { email } = await requireAdmin();
-  await supabaseService().from("product_assets").delete().eq("id", assetId).eq("product_id", id);
+  const gone = await supabaseService().from("product_assets").delete().eq("id", assetId).eq("product_id", id).select("url");
+  await removeMedia((gone.data ?? []).map((a) => a.url));
   await audit(email, "asset.delete", id, { assetId });
   revalidateCatalog();
   redirect(`/admin/${id}`);

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/admin";
 import { supabaseService } from "@/lib/supabase/admin";
+import { FilesSection } from "../files-section";
 import { deleteAsset, setPrice, updateProduct, uploadAsset } from "../actions";
 
 type SP = Promise<{ saved?: string; error?: string }>;
@@ -87,6 +88,8 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
         </form>
       </section>
 
+      <FilesSection productId={id} />
+
       <section aria-labelledby="media-h" className="rounded-card bg-white p-6 shadow-soft">
         <h2 id="media-h" className="text-xl font-extrabold">Images</h2>
         <ul className="mt-4 grid gap-4 sm:grid-cols-3">
@@ -100,7 +103,7 @@ export default async function EditProduct({ params, searchParams }: { params: Pr
           ))}
         </ul>
         <form action={uploadAsset.bind(null, id)} className="mt-4 flex flex-wrap items-end gap-3">
-          <label className={lbl}>Image (PNG, JPG or WebP, max 5 MB)<input name="file" type="file" accept="image/png,image/jpeg,image/webp" required className={field} /></label>
+          <label className={lbl}>Image (PNG, JPG or WebP, max 4 MB)<input name="file" type="file" accept="image/png,image/jpeg,image/webp" required className={field} /></label>
           <label className={lbl}>Type
             <select name="kind" className={field}><option value="screenshot">Screenshot</option><option value="cover">Cover (replaces existing)</option></select>
           </label>

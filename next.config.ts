@@ -9,8 +9,8 @@ const nextConfig: NextConfig = {
     remotePatterns: supabaseUrl ? [new URL("/storage/v1/object/public/product-media/**", supabaseUrl)] : [],
   },
   experimental: {
-    // Admin image uploads are capped at 5 MB in the action; the framework default is 1 MB.
-    serverActions: { bodySizeLimit: "6mb" },
+    // Admin image uploads are capped at 4 MB in the action (hosting caps requests near 4.5 MB); default is 1 MB.
+    serverActions: { bodySizeLimit: "4.5mb" },
   },
 };
 

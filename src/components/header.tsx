@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Logo } from "./logo";
-import { BagIcon, HeartIcon, SearchIcon } from "./icons";
+import { BagIcon, HeartIcon, SearchIcon, UserIcon } from "./icons";
 import { useStore } from "./store-provider";
 
 function Utilities({ light }: { light?: boolean }) {
@@ -38,6 +38,10 @@ function Utilities({ light }: { light?: boolean }) {
       {/* No cart in the external-checkout MVP: the bag links to the catalog. */}
       <Link href="/#catalog" aria-label="Browse products to buy" className={iconBtn}>
         <BagIcon className="size-7" />
+      </Link>
+      {/* prefetch off: /account redirects signed-out visitors to sign-in. */}
+      <Link href="/account" prefetch={false} aria-label="My account" className={iconBtn}>
+        <UserIcon className="size-7" />
       </Link>
     </>
   );

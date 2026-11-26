@@ -22,6 +22,9 @@ export const HeartIcon = ({ className, filled }: P & { filled?: boolean }) => (
 export const BagIcon = ({ className }: P) => (
   <svg {...base} className={className}><path d="M5 8h14l-1 12H6L5 8Z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>
 );
+export const UserIcon = ({ className }: P) => (
+  <svg {...base} className={className}><circle cx="12" cy="8" r="3.5" /><path d="M5 20c1-4 4-5.500 7-5.500s6 1.500 7 5.500" /></svg>
+);
 export const ChevronIcon = ({ className }: P) => (
   <svg {...base} className={className}><path d="m9 6 6 6-6 6" /></svg>
 );
