@@ -4,12 +4,11 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { safeNext } from "@/lib/access";
 import { supabaseServer } from "@/lib/supabase/server";
+import { siteUrl } from "@/lib/site-url";
 
 // Brute-force and mail-flood protection comes from Supabase Auth's built-in rate limits.
 const email = z.string().trim().email().max(254);
 const newPassword = z.string().min(10).max(72);
-// Never derive email link targets from the request Host header.
-const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL ?? "https://bokako.com";
 
 export async function signIn(formData: FormData) {
   const next = safeNext(String(formData.get("next") ?? ""));

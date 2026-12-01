@@ -4,6 +4,7 @@ import "./globals.css";
 import { StoreProvider } from "@/components/store-provider";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
+import { siteUrl } from "@/lib/site-url";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -11,10 +12,10 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://bokako.com";
+const baseUrl = siteUrl();
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(baseUrl),
   title: { default: "Bokako — Digital Tools for Smarter Calculations", template: "%s | Bokako" },
   description: "Practical Excel templates and calculators to analyse, plan and make better decisions.",
   alternates: { canonical: "/" },

@@ -6,6 +6,7 @@ import { isEntitlementValid, type EntitlementLike } from "@/lib/access";
 import { ensureCustomer, getVerifiedUser } from "@/lib/auth";
 import { stripeClient } from "@/lib/stripe";
 import { supabaseService } from "@/lib/supabase/admin";
+import { siteUrl } from "@/lib/site-url";
 
 const HOURLY_LIMIT = 10;
 
@@ -43,7 +44,7 @@ export async function startCheckout(productId: string) {
   if ((recent.count ?? 0) >= HOURLY_LIMIT) redirect("/checkout/problem?reason=limit");
   await db.from("checkout_attempts").insert({ customer_id: customerId });
 
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://bokako.com";
+  const site = siteUrl();
   const tax = process.env.STRIPE_TAX_ENABLED === "true";
   let url: string | null = null;
   try {

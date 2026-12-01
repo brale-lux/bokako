@@ -6,6 +6,7 @@ import { formatPrice, getCategory, isPurchasable } from "@/data/products";
 import { getCatalog, getProductBySlug } from "@/lib/catalog";
 import { startCheckout } from "@/app/checkout/actions";
 import { ProductCover } from "@/components/product-cover";
+import { siteUrl } from "@/lib/site-url";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -43,7 +44,7 @@ export default async function ProductPage({ params }: Props) {
         name: product.title,
         description: product.shortDescription,
         ...(product.priceEUR != null && {
-          offers: { "@type": "Offer", price: product.priceEUR, priceCurrency: "EUR", url: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://bokako.com"}/products/${product.slug}` },
+          offers: { "@type": "Offer", price: product.priceEUR, priceCurrency: "EUR", url: `${siteUrl()}/products/${product.slug}` },
         }),
       }
     : null;

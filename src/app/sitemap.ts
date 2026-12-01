@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
 import { getCatalog } from "@/lib/catalog";
 import { legalReady } from "@/data/site";
+import { siteUrl } from "@/lib/site-url";
 
-const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://bokako.com";
+const base = siteUrl();
 
 export const revalidate = 3600;
 
