@@ -45,6 +45,9 @@ A payment that never produced an order row cannot be re-synced there: resend its
 
 ## Before live selling
 
+- [ ] `supabase/migrations/20261213000005_withdrawal_consent.sql` applied.
+- [ ] Order emails work (`RESEND_API_KEY`, `EMAIL_FROM`): they confirm the buyer's consent to immediate
+      delivery. Without that confirmation EU/UK buyers keep their 14-day withdrawal right.
 - [ ] VAT/OSS and tax behaviour confirmed with an adviser; Stripe Tax configured if used.
 - [ ] Terms, privacy and refund pages reviewed; digital-content withdrawal consent wording decided
       (`legalReady` in `src/data/site.ts`).

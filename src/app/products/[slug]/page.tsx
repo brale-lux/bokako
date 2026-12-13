@@ -7,6 +7,8 @@ import { getCatalog, getProductBySlug } from "@/lib/catalog";
 import { startCheckout } from "@/app/checkout/actions";
 import { ProductCover } from "@/components/product-cover";
 import { siteUrl } from "@/lib/site-url";
+import { CONSENT_VERSION, consentText } from "@/lib/consent";
+import { legalReady } from "@/data/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -87,12 +89,17 @@ export default async function ProductPage({ params }: Props) {
             <div className="mt-8">
               {purchasable && product.buyable ? (
                 <form action={startCheckout.bind(null, product.id)}>
+                  <label className="mb-4 flex max-w-md items-start gap-3 text-sm">
+                    <input type="checkbox" name="consent" required className="mt-0.5 size-5 shrink-0 accent-navy" />
+                    <span>{consentText(CONSENT_VERSION)}</span>
+                  </label>
                   <button type="submit" className="min-h-12 rounded-full bg-lime px-8 font-bold shadow-glow transition hover:-translate-y-0.5">
                     Buy Now
                   </button>
                   <p className="mt-3 text-sm text-ink-soft">
                     Secure payment by Stripe. You&apos;ll need to sign in first.
                     {process.env.STRIPE_TAX_ENABLED === "true" && " Any applicable tax is shown at checkout."}
+                    {legalReady && <> <Link href="/refunds" className="underline">Refund &amp; Download Policy</Link></>}
                   </p>
                 </form>
               ) : purchasable ? (

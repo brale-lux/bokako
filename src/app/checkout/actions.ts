@@ -4,14 +4,15 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { isEntitlementValid, type EntitlementLike } from "@/lib/access";
 import { ensureCustomer, getVerifiedUser } from "@/lib/auth";
+import { CONSENT_VERSION, consentText } from "@/lib/consent";
 import { stripeClient } from "@/lib/stripe";
 import { supabaseService } from "@/lib/supabase/admin";
 import { siteUrl } from "@/lib/site-url";
 
 const HOURLY_LIMIT = 10;
 
-/** The only input is a product id. Amount, currency and Stripe price come from our database. */
-export async function startCheckout(productId: string) {
+/** Inputs are a product id and the consent box. Amount, currency and Stripe price come from our database. */
+export async function startCheckout(productId: string, formData: FormData) {
   if (!z.string().uuid().safeParse(productId).success) redirect("/products");
   const db = supabaseService();
   const { data: product } = await db
@@ -24,6 +25,8 @@ export async function startCheckout(productId: string) {
 
   const user = await getVerifiedUser();
   if (!user) redirect(`/login?next=${encodeURIComponent(back)}`);
+  // The browser requires the box too; never trust that alone.
+  if (formData.get("consent") !== "on") redirect(back);
   const stripe = stripeClient();
   if (!stripe) redirect("/checkout/problem");
 
@@ -62,6 +65,9 @@ export async function startCheckout(productId: string) {
         client_reference_id: customerId,
         line_items: [{ price: price.data.stripe_price_id, quantity: 1 }],
         invoice_creation: { enabled: true },
+        // The session's creation time is the time of consent.
+        metadata: { withdrawal_consent: CONSENT_VERSION },
+        custom_text: { submit: { message: `You agreed: ${consentText(CONSENT_VERSION)}` } },
         success_url: `${site}/checkout/success`,
         cancel_url: `${site}${back}`,
         ...(tax && {

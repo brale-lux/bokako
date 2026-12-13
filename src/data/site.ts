@@ -12,7 +12,8 @@ export const operator = {
 
 /**
  * Flip to true ONLY before live selling: all fields above are filled in, the policy texts are
- * reviewed, and checkout asks buyers to consent to immediate download (not built yet).
+ * reviewed, the consent migration is applied, and order emails work (RESEND_API_KEY, EMAIL_FROM):
+ * without that confirmation buyers keep their withdrawal right.
  */
 const sellingReviewed = false;
 

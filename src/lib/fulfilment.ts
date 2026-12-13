@@ -1,5 +1,6 @@
 import "server-only";
 import type Stripe from "stripe";
+import { consentText } from "@/lib/consent";
 import { sendOrderConfirmation } from "@/lib/email";
 import { orderState } from "@/lib/order-state";
 import { stripeClient } from "@/lib/stripe";
@@ -58,10 +59,23 @@ export async function syncCheckoutSession(sessionId: string, { asyncFailed = fal
   });
   if (error) throw new Error(`Could not record the order: ${error.message}`);
 
+  const consent = consentText(session.metadata?.withdrawal_consent);
+  const consentAt = new Date(session.created * 1000).toISOString();
+  if (consent) {
+    const saved = await db
+      .from("orders")
+      .update({ withdrawal_consent_at: consentAt, withdrawal_consent_text: consent })
+      .eq("stripe_checkout_session_id", session.id)
+      .is("withdrawal_consent_at", null);
+    // Stripe keeps the consent on the session, so Re-sync can fill this in later.
+    if (saved.error) console.error("Could not record the withdrawal consent", saved.error.code);
+  }
+
   if (newlyPaid) {
     const { data: product } = await db.from("products").select("title").eq("id", price.product_id).single();
     // The purchase is already recorded; a mail problem must not make Stripe retry.
-    await sendOrderConfirmation(customer.email, product?.title ?? "your product").catch(() => console.error("Order email failed"));
+    const agreed = consent ? { text: consent, at: consentAt } : null;
+    await sendOrderConfirmation(customer.email, product?.title ?? "your product", agreed).catch(() => console.error("Order email failed"));
   }
 }
 
