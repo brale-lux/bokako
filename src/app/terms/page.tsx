@@ -31,7 +31,7 @@ const sections: PolicySection[] = [
   {
     heading: "Ordering and payment",
     body: [
-      "You pay on a checkout page operated by Stripe. Prices are shown in euro. The total, including any tax, is shown before you pay. The contract is concluded when your payment is confirmed.",
+      "You pay on a checkout page operated by Stripe. Prices are shown in euro. The total, including any tax, is shown before you pay. The contract is concluded when your payment is confirmed. Downloadable products are not refundable, except as set out in our Refund & Download Policy.",
     ],
   },
   {

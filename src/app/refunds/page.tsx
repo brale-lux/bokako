@@ -21,10 +21,17 @@ const sections: PolicySection[] = [
     ],
   },
   {
+    heading: "No refunds on digital downloads",
+    body: [
+      "We do not give refunds or exchanges for downloadable products, including for a change of mind, a product bought by mistake, or because your own software does not meet the requirements stated on the product page. Please read the product page before buying.",
+      "The only exceptions are the ones the law gives you, described below.",
+    ],
+  },
+  {
     heading: "Right of withdrawal (EU and UK consumers)",
     body: [
-      "Consumers normally have 14 days to withdraw from a purchase made online. For digital content, that right ends early only if you expressly agreed to receive the content immediately, acknowledged that you would lose the right of withdrawal, and we confirmed this to you.",
-      `If you did not give that consent, or to use your right of withdrawal, email ${email} within 14 days of buying.`,
+      "Consumers normally have 14 days to withdraw from a purchase made online. For digital content, you lose that right once you have expressly agreed to receive the content immediately, acknowledged that you thereby lose the right of withdrawal, and we have confirmed this to you.",
+      `If any of these did not happen, you keep the right: email ${email} within 14 days of buying.`,
     ],
   },
   {
@@ -34,10 +41,10 @@ const sections: PolicySection[] = [
     ],
   },
   {
-    heading: "How refunds are paid",
+    heading: "When a refund is due",
     body: [
-      "Refunds are paid through Stripe to the payment method you used. Your bank may take several business days to show the money. After a full refund, access to the download is removed and you must stop using the file.",
-      "These rules do not limit your statutory rights as a consumer.",
+      "A refund that the law requires is paid through Stripe to the payment method you used. Your bank may take several business days to show the money. After a full refund, access to the download is removed and you must stop using the file.",
+      "Nothing in this policy limits your statutory rights as a consumer.",
     ],
   },
   {
@@ -50,7 +57,7 @@ export default function Refunds() {
   return (
     <PolicyPage
       title="Refund & Download Policy"
-      intro="How downloads work and when you can get a refund for Bokako digital products."
+      intro="How downloads work. Downloadable products are not refundable, except where the law gives you that right."
       sections={sections}
       published={legalReady}
     />
