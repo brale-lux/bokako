@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Logo } from "./logo";
 import { BagIcon, HeartIcon, SearchIcon, UserIcon } from "./icons";
 import { useStore } from "./store-provider";
+import { accountsEnabled } from "@/lib/accounts";
 
 function Utilities({ light }: { light?: boolean }) {
   const { favorites, favoritesOnly, setFavoritesOnly } = useStore();
@@ -40,9 +41,11 @@ function Utilities({ light }: { light?: boolean }) {
         <BagIcon className="size-7" />
       </Link>
       {/* prefetch off: /account redirects signed-out visitors to sign-in. */}
-      <Link href="/account" prefetch={false} aria-label="My account" className={iconBtn}>
-        <UserIcon className="size-7" />
-      </Link>
+      {accountsEnabled && (
+        <Link href="/account" prefetch={false} aria-label="My account" className={iconBtn}>
+          <UserIcon className="size-7" />
+        </Link>
+      )}
     </>
   );
 }

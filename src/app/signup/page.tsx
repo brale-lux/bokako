@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { accountsEnabled } from "@/lib/accounts";
 import { AuthCard, AuthFields } from "@/components/auth-form";
 import { GoogleButton } from "@/components/google-button";
 import { privacyReady } from "@/data/site";
@@ -8,6 +10,7 @@ import { signUp } from "../auth/actions";
 export const metadata: Metadata = { title: "Create account", robots: { index: false } };
 
 export default async function SignupPage({ searchParams }: { searchParams: Promise<{ error?: string; sent?: string }> }) {
+  if (!accountsEnabled) notFound();
   const { error, sent } = await searchParams;
   return (
     <AuthCard

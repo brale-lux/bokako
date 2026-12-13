@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { accountsEnabled } from "@/lib/accounts";
 import { AuthCard, AuthFields } from "@/components/auth-form";
 import { GoogleButton } from "@/components/google-button";
 import { safeNext } from "@/lib/access";
@@ -8,6 +10,7 @@ import { signIn } from "../auth/actions";
 export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; next?: string }> }) {
+  if (!accountsEnabled) notFound();
   const { error, next } = await searchParams;
   const message =
     error === "link" ? "That link is invalid or has expired. Open it in the same browser you requested it from, or request a new one."
