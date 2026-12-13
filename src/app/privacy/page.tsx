@@ -53,7 +53,7 @@ const sections: PolicySection[] = [
   {
     heading: "Who receives your data",
     body: [
-      "We use these providers to run the site: Vercel (hosting), Supabase (database, sign-in, file storage and account emails), Stripe (payments) and, if you choose it, Google (sign-in). We may also share records with an accountant or tax adviser, or with authorities where the law requires it. We do not sell personal data.",
+      "We use these providers to run the site: Vercel (hosting), Supabase (database, sign-in, file storage and account emails), Stripe (payments), Resend (order emails) and, if you choose it, Google (sign-in). We may also share records with an accountant or tax adviser, or with authorities where the law requires it. We do not sell personal data.",
       "Some providers are based in, or may access data from, countries outside the European Economic Area, such as the United States. Those transfers rely on safeguards such as the EU–US Data Privacy Framework or Standard Contractual Clauses.",
     ],
   },

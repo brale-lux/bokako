@@ -3,9 +3,9 @@
  * real: empty values show as highlighted [fields] in drafts and are never published.
  */
 export const operator = {
-  name: "", // your full legal name, or the business name once registered
-  email: "", // contact address for support and privacy requests
-  country: "", // country you operate from
+  name: "Brale", // your full legal name, or the business name once registered
+  email: "support@bokako.com", // contact address for support and privacy requests
+  country: "Luxembourg", // country you operate from
   address: "", // postal address, needed before selling
   registration: "", // business / VAT number, needed before selling
 };
