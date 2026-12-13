@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { notFound } from "next/navigation";
-import { legalReady } from "@/data/site";
+import { policiesUpdated } from "@/data/site";
 
 export interface PolicySection {
   heading: string;
@@ -24,34 +24,31 @@ function Fill({ text }: { text: string }) {
 }
 
 /**
- * Policy page. While any highlighted [field] remains, the owner still has to fill it in:
- * remove the `showDraftNotice` prop on the page once everything is completed and reviewed.
+ * Policy page. Until `published`, the live site returns 404; previews and local builds show it
+ * as a marked draft so it can be reviewed.
  */
 export function PolicyPage({
   title,
-  updated,
   intro,
   sections,
-  showDraftNotice = true,
+  published,
 }: {
   title: string;
-  updated: string;
   intro: string;
   sections: PolicySection[];
-  showDraftNotice?: boolean;
+  published: boolean;
 }) {
-  if (!legalReady) notFound();
+  if (!published && process.env.VERCEL_ENV === "production") notFound();
   return (
     <article className="px-5 py-14 sm:px-10">
       <div className="mx-auto max-w-3xl">
-        {showDraftNotice && (
+        {!published && (
           <p role="note" className="rounded-2xl bg-lime/40 p-4 text-sm font-semibold">
-            Template: fill in the highlighted [fields] and have this text reviewed before relying on it. Then set
-            showDraftNotice to false on this page.
+            Draft, not published on the live site. Highlighted [fields] are still missing.
           </p>
         )}
         <h1 className="mt-8 text-4xl font-extrabold tracking-tight">{title}</h1>
-        <p className="mt-2 text-sm text-ink-soft">Last updated: <Fill text={updated} /></p>
+        <p className="mt-2 text-sm text-ink-soft">Last updated: {policiesUpdated}</p>
         <p className="mt-6 leading-relaxed text-ink-soft"><Fill text={intro} /></p>
         {sections.map((s, i) => (
           <section key={s.heading} className="mt-10">

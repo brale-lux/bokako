@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./logo";
-import { legalReady } from "@/data/site";
+import { legalReady, operator, privacyReady } from "@/data/site";
 
 const link = "inline-flex min-h-8 items-center hover:text-lime";
 
@@ -21,20 +21,25 @@ export function Footer() {
               <li><Link className={link} href="/#about">About</Link></li>
             </ul>
           </nav>
-          {legalReady && (
+          {privacyReady && (
             <nav aria-label="Legal">
               <h2 className="font-bold text-white">Legal</h2>
               <ul className="mt-3 space-y-1 text-sm">
                 <li><Link className={link} href="/privacy">Privacy Policy</Link></li>
-                <li><Link className={link} href="/terms">Terms</Link></li>
-                <li><Link className={link} href="/refunds">Refund &amp; Download Policy</Link></li>
+                {legalReady && (
+                  <>
+                    <li><Link className={link} href="/terms">Terms</Link></li>
+                    <li><Link className={link} href="/refunds">Refund &amp; Download Policy</Link></li>
+                  </>
+                )}
               </ul>
             </nav>
           )}
           <div>
             <h2 className="font-bold text-white">Support</h2>
-            {/* TODO(owner): replace with a real contact email */}
-            <p className="mt-3 text-sm">Contact details coming soon.</p>
+            <p className="mt-3 text-sm">
+              {operator.email ? <a className={link} href={`mailto:${operator.email}`}>{operator.email}</a> : "Contact details coming soon."}
+            </p>
           </div>
         </div>
         <p className="mt-10 text-xs text-white/50">© {new Date().getFullYear()} Bokako. All rights reserved.</p>

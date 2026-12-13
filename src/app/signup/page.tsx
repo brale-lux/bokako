@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthCard, AuthFields } from "@/components/auth-form";
 import { GoogleButton } from "@/components/google-button";
-import { legalReady } from "@/data/site";
+import { privacyReady } from "@/data/site";
 import { signUp } from "../auth/actions";
 
 export const metadata: Metadata = { title: "Create account", robots: { index: false } };
@@ -18,9 +18,9 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
       <GoogleButton />
       <form action={signUp}>
         <AuthFields password="new-password" />
-        {legalReady && (
+        {privacyReady && (
           <p className="mt-4 text-sm text-ink-soft">
-            We store your email to manage your purchases. See our <Link href="/privacy" className="underline">privacy policy</Link>.
+            We store your email to manage your account and purchases. See our <Link href="/privacy" className="underline">privacy policy</Link>.
           </p>
         )}
         <button type="submit" className="mt-6 min-h-12 w-full rounded-full bg-lime font-bold">Create account</button>

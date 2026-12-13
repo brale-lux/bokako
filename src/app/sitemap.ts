@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getCatalog } from "@/lib/catalog";
-import { legalReady } from "@/data/site";
+import { legalReady, privacyReady } from "@/data/site";
 import { siteUrl } from "@/lib/site-url";
 
 const base = siteUrl();
@@ -12,7 +12,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     "",
     "/products",
-    ...(legalReady ? ["/privacy", "/terms", "/refunds"] : []),
+    ...(privacyReady ? ["/privacy"] : []),
+    ...(legalReady ? ["/terms", "/refunds"] : []),
     ...products.map((p) => `/products/${p.slug}`),
   ].map((path) => ({ url: `${base}${path}` }));
 }

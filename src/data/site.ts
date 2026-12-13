@@ -1,6 +1,28 @@
 /**
- * Flip to true ONLY after you have filled in every highlighted [field] in
- * src/app/{privacy,terms,refunds}/page.tsx (legal name, address, email, VAT, country, checkout provider...)
- * and had the texts reviewed. While false, the policy pages return 404 and are hidden from the footer and sitemap.
+ * Who runs the site. Shown on the policy pages and in the footer. Leave a value empty until it is
+ * real: empty values show as highlighted [fields] in drafts and are never published.
  */
-export const legalReady = false;
+export const operator = {
+  name: "", // your full legal name, or the business name once registered
+  email: "", // contact address for support and privacy requests
+  country: "", // country you operate from
+  address: "", // postal address, needed before selling
+  registration: "", // business / VAT number, needed before selling
+};
+
+/**
+ * Flip to true ONLY before live selling: all fields above are filled in, the policy texts are
+ * reviewed, and checkout asks buyers to consent to immediate download (not built yet).
+ */
+const sellingReviewed = false;
+
+/** Publishes the privacy page. Needed as soon as visitors can create accounts. */
+export const privacyReady = !!(operator.name && operator.email && operator.country);
+
+/** Publishes terms and refunds, and is required (with STRIPE_ALLOW_LIVE) for a live Stripe key. */
+export const legalReady = sellingReviewed && privacyReady && !!(operator.address && operator.registration);
+
+export const policiesUpdated = "13 December 2026";
+
+/** A value for policy text: the real one, or a visible [fill-in field]. */
+export const field = (value: string, label: string) => value || `[${label}]`;
