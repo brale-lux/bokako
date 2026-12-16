@@ -86,6 +86,17 @@ export default async function ProductPage({ params }: Props) {
               )}
             </dl>
 
+            {product.demoVideoUrl && (
+              <a
+                href={product.demoVideoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex min-h-11 items-center font-bold underline underline-offset-4"
+              >
+                Watch the video on YouTube
+              </a>
+            )}
+
             <div className="mt-8">
               {purchasable && product.buyable ? (
                 <form action={startCheckout.bind(null, product.id)}>
